@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>SiteCraft AI</title>
+
+  <style>
+    body { margin:0; font-family:Arial; display:flex; height:100vh; }
+
+    #left {
+      width:50%;
+      background:#0d0d0d;
+      color:white;
+      padding:10px;
+    }
+
+    #right {
+      width:50%;
+      background:#f4f4f4;
+      padding:10px;
+    }
+
+    textarea {
+      width:100%;
+      height:65%;
+      background:black;
+      color:lime;
+      padding:10px;
+      font-size:14px;
+      border:none;
+    }
+
+    button {
+      margin:5px;
+      padding:10px;
+      border:none;
+      border-radius:6px;
+      cursor:pointer;
+      background:#333;
+      color:white;
+    }
+
+    button:hover { background:#555; }
+
+    iframe {
+      width:100%;
+      height:30%;
+      border:2px solid black;
+    }
+
+    #linkBox {
+      background:#222;
+      color:#0f0;
+      padding:10px;
+      margin-top:10px;
+      word-break:break-all;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- LEFT -->
+<div id="left">
+  <h2>✍️ Write SiteCraft Code</h2>
+
+  <textarea id="code" placeholder="title: My Website
+text: Welcome 🚀
+image: https://picsum.photos/300
+button: Google | https://google.com"></textarea>
+</div>
+
+<!-- RIGHT -->
+<div id="right">
+  <h2>⚙️ Features</h2>
+
+  <button onclick="add('title: ')">Title</button>
+  <button onclick="add('text: ')">Text</button>
+  <button onclick="add('image: ')">Image</button>
+  <button onclick="add('video: ')">Video</button>
+  <button onclick="add('link: ')">Link</button>
+  <button onclick="add('button: ')">Button</button>
+
+  <br><br>
+
+  <button onclick="preview()">👁️ See Your Web</button>
+  <button onclick="download()">⬇️ Download</button>
+  <button onclick="publish()">🚀 Publish</button>
+
+  <div id="linkBox">Your link will appear here...</div>
+
+  <h3>🌐 Preview</h3>
+  <iframe id="frame"></iframe>
+</div>
+
+<script>
+
+function add(text){
+  document.getElementById("code").value += "\n" + text;
+}
+
+function convert(codeText){
+  let html = "<html><body style='font-family:sans-serif'>";
+  let lines = codeText.split("\n");
+
+  lines.forEach(line => {
+
+    if(line.startsWith("title:"))
+      html += "<h1>"+line.replace("title:","")+"</h1>";
+
+    else if(line.startsWith("text:"))
+      html += "<p>"+line.replace("text:","")+"</p>";
+
+    else if(line.startsWith("image:"))
+      html += "<img src='"+line.replace("image:","")+"' width='300'><br>";
+
+    else if(line.startsWith("video:"))
+      html += "<iframe width='300' height='200' src='"+line.replace("video:","")+"'></iframe><br>";
+
+    else if(line.startsWith("link:")){
+      let u = line.replace("link:","");
+      html += "<a href='"+u+"' target='_blank'>Visit Link</a><br>";
+    }
+
+    else if(line.startsWith("button:")){
+      let p = line.replace("button:","").split("|");
+      let text = p[0] || "Click";
+      let link = p[1] || "#";
+
+      html += `<button onclick="window.location.href='${link}'"
+      style="padding:10px 20px; margin:10px; cursor:pointer;">
+      ${text}
+      </button><br>`;
+    }
+
+  });
+
+  // 🔥 Auto Contact
+  html += `
+  <hr>
+  <h3>Contact</h3>
+  <p>Email: vedanshsrivatava182@gmail.com</p>
+  <p>Phone: 9140327897</p>
+  </body></html>`;
+
+  return html;
+}
+
+function preview(){
+  let html = convert(document.getElementById("code").value);
+  document.getElementById("frame").srcdoc = html;
+}
+
+function download(){
+  let html = convert(document.getElementById("code").value);
+  let blob = new Blob([html], {type:"text/html"});
+  let a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "sitecraft-site.html";
+  a.click();
+}
+
+function publish(){
+  let html = convert(document.getElementById("code").value);
+
+  // Demo link system
+  let encoded = btoa(html);
+  let link = location.href.split("#")[0] + "#site=" + encoded;
+
+  document.getElementById("linkBox").innerText = link;
+  alert("🚀 Link ready! Copy it");
+}
+
+// Open shared link
+if(location.hash.includes("site=")){
+  let data = location.hash.split("site=")[1];
+  let html = atob(data);
+  document.body.innerHTML = html;
+}
+
+</script>
+
+</body>
+</html>
